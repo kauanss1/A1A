@@ -1,0 +1,23 @@
+# Java / Maven
+target/
+.mvn/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Environment
+.env
+.env.*
+
+# Docker local data
+postgres-data/
