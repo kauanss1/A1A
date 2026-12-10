@@ -16,6 +16,7 @@ type OrdemServico = {
 };
 
 type Cliente = { id: number; nome: string; cpf: string; email: string };
+type PaginaClientes = { content: Cliente[]; totalPages: number };
 type Veiculo = { id: number; placa: string; modelo: string; cor: string };
 type Funcionario = { id: number; nome: string; especialidade: string; status: string; ativo: boolean };
 
@@ -45,7 +46,8 @@ export default function OrdensPage() {
   const [lavadorAtribuirId, setLavadorAtribuirId] = useState("");
 
   /* ── Nova OS ── */
-  const [cpfBusca, setCpfBusca] = useState("");
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [clienteId, setClienteId] = useState("");
   const [clienteEncontrado, setClienteEncontrado] = useState<Cliente | null>(null);
   const [erroBuscaCliente, setErroBuscaCliente] = useState("");
   const [veiculosCliente, setVeiculosCliente] = useState<Veiculo[]>([]);
@@ -62,6 +64,24 @@ export default function OrdensPage() {
   useEffect(() => {
     void api.get<TipoServico[]>("/tipos-servico").then(({ data }) => setTiposServico(data)).catch(() => {});
     void api.get<Funcionario[]>("/funcionarios").then(({ data }) => setFuncionarios(data)).catch(() => {});
+    void (async () => {
+      try {
+        const todos: Cliente[] = [];
+        let pagina = 0;
+        let totalPaginas = 1;
+        while (pagina < totalPaginas) {
+          const { data } = await api.get<PaginaClientes>(
+            `/clientes?page=${pagina}&size=100&sort=nome,asc`
+          );
+          todos.push(...data.content);
+          totalPaginas = data.totalPages;
+          pagina += 1;
+        }
+        setClientes(todos);
+      } catch {
+        setErroBuscaCliente("Não foi possível carregar a lista de clientes.");
+      }
+    })();
   }, []);
 
   const carregarOrdens = useCallback(async () => {
@@ -152,19 +172,19 @@ export default function OrdensPage() {
     }
   }
 
-  async function buscarCliente(event: FormEvent) {
-    event.preventDefault();
+  async function selecionarCliente(id: string) {
+    setClienteId(id);
     setErroBuscaCliente("");
-    setClienteEncontrado(null);
     setVeiculosCliente([]);
     setVeiculoId("");
+    const cliente = clientes.find((item) => String(item.id) === id) ?? null;
+    setClienteEncontrado(cliente);
+    if (!cliente) return;
     try {
-      const { data: cliente } = await api.get<Cliente>(`/clientes/buscar?cpf=${encodeURIComponent(cpfBusca.trim())}`);
-      setClienteEncontrado(cliente);
       const { data: veiculos } = await api.get<Veiculo[]>(`/veiculos/cliente/${cliente.id}`);
       setVeiculosCliente(veiculos);
     } catch (error: any) {
-      setErroBuscaCliente(error?.response?.data?.message ?? "Cliente não encontrado com esse CPF.");
+      setErroBuscaCliente(error?.response?.data?.message ?? "Não foi possível carregar os veículos do cliente.");
     }
   }
 
@@ -182,7 +202,7 @@ export default function OrdensPage() {
         itens: [{ tipoServicoId: Number(tipoServicoId), quantidade: 1 }],
       });
       setMensagemNova(`OS #${data.id} criada com sucesso!`);
-      setCpfBusca("");
+      setClienteId("");
       setClienteEncontrado(null);
       setVeiculosCliente([]);
       setVeiculoId("");
@@ -415,21 +435,27 @@ export default function OrdensPage() {
       {/* ── ABA: NOVA OS ── */}
       {aba === "nova" && (
         <div className="space-y-6">
-          {/* Passo 1: Buscar cliente */}
+          {/* Passo 1: Selecionar cliente */}
           <article className="panel-card space-y-4 p-5 sm:p-7">
-            <h2 className="font-display text-lg font-bold text-white">1. Buscar cliente</h2>
-            <form onSubmit={buscarCliente} className="flex flex-wrap gap-3">
-              <input
-                className="field-control flex-1"
-                placeholder="CPF do cliente (000.000.000-00)"
-                value={cpfBusca}
-                onChange={(e) => setCpfBusca(e.target.value)}
+            <h2 className="font-display text-lg font-bold text-white">1. Selecionar cliente</h2>
+            <label className="field-label">
+              Cliente
+              <select
+                className="field-control"
+                value={clienteId}
+                onChange={(e) => void selecionarCliente(e.target.value)}
                 required
-              />
-              <button type="submit" className="primary-action gap-2">
-                <Search size={16} aria-hidden="true" /> Buscar
-              </button>
-            </form>
+              >
+                <option value="">
+                  {clientes.length === 0 ? "Nenhum cliente cadastrado" : "Selecione o cliente"}
+                </option>
+                {clientes.map((cliente) => (
+                  <option key={cliente.id} value={cliente.id}>
+                    {cliente.nome} · {cliente.cpf}
+                  </option>
+                ))}
+              </select>
+            </label>
             {erroBuscaCliente && (
               <p role="alert" className="text-sm text-red-300">{erroBuscaCliente}</p>
             )}
