@@ -142,6 +142,19 @@ public class ClienteAreaController {
         return agendamentoService.consultarPorCliente(currentUserService.getId(authentication));
     }
 
+    @DeleteMapping("/agendamentos/{id}")
+    public ResponseEntity<Void> cancelarAgendamento(@PathVariable Long id, Authentication authentication) {
+        Long clienteId = currentUserService.getId(authentication);
+        // Valida que o agendamento pertence ao cliente autenticado
+        Long donoAgendamento = agendamentoService.buscarClienteId(id);
+        if (!clienteId.equals(donoAgendamento)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Acesso permitido somente aos proprios agendamentos.");
+        }
+        agendamentoService.cancelar(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/historico")
     public List<HistoricoResponse> historico(Authentication authentication) {
         return relatorioHistoricoService.historicoCliente(currentUserService.getId(authentication));

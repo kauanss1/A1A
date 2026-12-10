@@ -8,6 +8,7 @@ public record TipoServicoResponse(
         String descricao,
         BigDecimal precoBase,
         Integer duracaoMin,
-        CategoriaServico categoria
+        CategoriaServico categoria,
+        boolean ativo
 ) {
 }

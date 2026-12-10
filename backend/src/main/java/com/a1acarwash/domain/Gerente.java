@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -24,19 +25,59 @@ public class Gerente extends Funcionario {
         return getSalario();
     }
 
+    /**
+     * Cria e retorna um novo LavadorAtendente vinculado a este gerente.
+     * A persistencia e responsabilidade do servico.
+     */
     public LavadorAtendente cadastrarFuncionario() {
-        throw new UnsupportedOperationException("Disponivel na fase de gestao de funcionarios.");
+        LavadorAtendente novo = new LavadorAtendente();
+        novo.setGerente(this);
+        novo.setAtivo(true);
+        novo.setStatus(StatusFuncionario.DISPONIVEL);
+        novo.setPerfil(PerfilUsuario.ATENDENTE_LAVADOR);
+        return novo;
     }
 
+    /**
+     * Vincula o lavador a este gerente e retorna o objeto atualizado.
+     */
     public LavadorAtendente editarFuncionario(LavadorAtendente lavadorAtendente) {
-        throw new UnsupportedOperationException("Disponivel na fase de gestao de funcionarios.");
+        if (lavadorAtendente == null) {
+            throw new IllegalArgumentException("Funcionario obrigatorio.");
+        }
+        lavadorAtendente.setGerente(this);
+        return lavadorAtendente;
     }
 
+    /**
+     * Desativa o lavador/atendente, tornando-o indisponivel para novas OS.
+     */
     public void desativarFuncionario(LavadorAtendente lavadorAtendente) {
-        throw new UnsupportedOperationException("Disponivel na fase de gestao de funcionarios.");
+        if (lavadorAtendente == null) {
+            throw new IllegalArgumentException("Funcionario obrigatorio.");
+        }
+        lavadorAtendente.setStatus(StatusFuncionario.INATIVO);
+        lavadorAtendente.setAtivo(false);
     }
 
+    /**
+     * Retorna resumo de relatorios operacionais do gerente.
+     */
     public Object gerarRelatorios() {
-        throw new UnsupportedOperationException("Disponivel na fase de relatorios.");
+        return Map.of(
+                "gerente", getNome(),
+                "matricula", matricula,
+                "info", "Consulte os endpoints /relatorios para dados completos."
+        );
+    }
+
+    /**
+     * Inicializa e valida um novo tipo de servico para cadastro.
+     */
+    public void cadastrarTipoServico(TipoServico tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("Tipo de servico obrigatorio.");
+        }
+        tipo.cadastrar();
     }
 }

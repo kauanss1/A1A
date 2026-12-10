@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -46,5 +47,58 @@ public class LavadorAtendente extends Funcionario {
             throw new IllegalStateException("Lavador nao esta disponivel.");
         }
         atualizarStatusOS(os);
+    }
+
+    /**
+     * Conduz o registro do pagamento de uma OS pronta, conforme UC06 do Diagrama de Sequencia.
+     * Valida a OS, processa o pagamento via dominio e retorna o comprovante textual.
+     * A autorizacao por cartao e gerenciada pelo servico via gateway.
+     *
+     * @param os   Ordem de servico com status PRONTO
+     * @param forma Forma de pagamento escolhida
+     * @return String com o texto do comprovante se aprovado, vazio se nao aprovado
+     */
+    public String registrarPagamento(OrdemServico os, FormaPagamento forma) {
+        if (os == null) {
+            throw new IllegalArgumentException("Ordem de servico obrigatoria.");
+        }
+        if (os.getStatus() != StatusOS.PRONTO) {
+            throw new IllegalStateException("OS deve estar com status PRONTO para registrar pagamento.");
+        }
+        os.calcularValorTotal();
+        Pagamento pagamento = os.getPagamento();
+        if (pagamento == null) {
+            pagamento = new Pagamento();
+            os.setPagamento(pagamento);
+        }
+        pagamento.setValor(os.getValorTotal());
+        pagamento.setFormaPagamento(forma);
+        pagamento.setStatus(StatusPagamento.PENDENTE);
+        boolean aprovado = pagamento.processar();
+        if (aprovado) {
+            os.atualizarStatus(StatusOS.FINALIZADO);
+            return pagamento.gerarRecibo();
+        }
+        return "";
+    }
+
+    /**
+     * Retorna o historico de ordens de servico de um cliente.
+     */
+    public List<OrdemServico> consultarHistorico(Cliente cliente) {
+        if (cliente == null) {
+            throw new IllegalArgumentException("Cliente obrigatorio.");
+        }
+        return cliente.consultarHistorico();
+    }
+
+    /**
+     * Retorna o status atual de uma ordem de servico.
+     */
+    public StatusOS consultarStatusOS(OrdemServico os) {
+        if (os == null) {
+            throw new IllegalArgumentException("Ordem de servico obrigatoria.");
+        }
+        return os.getStatus();
     }
 }

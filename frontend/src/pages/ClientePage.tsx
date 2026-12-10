@@ -128,6 +128,28 @@ export default function ClientePage() {
     }
   }
 
+  async function cancelarAgendamento(id: number) {
+    if (!window.confirm(`Cancelar o agendamento #${id}?`)) return;
+    try {
+      await api.delete(`/cliente/agendamentos/${id}`);
+      setMensagemAgendamento(`Agendamento #${id} cancelado.`);
+      await carregar();
+    } catch (error: any) {
+      setMensagemAgendamento(error?.response?.data?.message ?? "Não foi possível cancelar o agendamento.");
+    }
+  }
+
+  async function cancelarOrdem(id: number) {
+    if (!window.confirm(`Cancelar a ordem #${id}?`)) return;
+    try {
+      await api.delete(`/cliente/ordens/${id}`);
+      setMensagem(`Ordem #${id} cancelada.`);
+      await carregar();
+    } catch (error: any) {
+      setMensagem(error?.response?.data?.message ?? "Não foi possível cancelar a ordem.");
+    }
+  }
+
   async function solicitarAgendamento(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
@@ -214,9 +236,20 @@ export default function ClientePage() {
           </div>
           <ul className="divide-y divide-white/5">
             {ordens.map((ordem) => (
-              <li key={ordem.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+              <li key={ordem.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <span className="text-white">OS #{ordem.id} · {ordem.status}</span>
-                <span className="text-slate-400">{new Date(ordem.dataHora).toLocaleString()} · R$ {ordem.valorTotal}</span>
+                <span className="flex items-center gap-3 text-slate-400">
+                  <span>{new Date(ordem.dataHora).toLocaleString()} · R$ {ordem.valorTotal}</span>
+                  {ordem.status === "AGUARDANDO" && (
+                    <button
+                      type="button"
+                      onClick={() => void cancelarOrdem(ordem.id)}
+                      className="rounded-lg border border-red-400/20 bg-red-500/10 px-2 py-1 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                    >
+                      Cancelar
+                    </button>
+                  )}
+                </span>
               </li>
             ))}
             {ordens.length === 0 && <li className="py-2 text-sm text-slate-500">Você ainda não possui ordens.</li>}
@@ -384,13 +417,24 @@ export default function ClientePage() {
         </div>
         <ul className="divide-y divide-white/5">
           {agendamentos.map((agendamento) => (
-            <li key={agendamento.id} className="flex justify-between gap-3 py-3 text-sm">
+            <li key={agendamento.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <span className="text-white">
                 Agendamento #{agendamento.id}
                 {agendamento.ordemServicoId ? ` · OS #${agendamento.ordemServicoId}` : " · Aguardando aprovação"}
                 {agendamento.servicos.length > 0 && ` · ${agendamento.servicos.join(", ")}`}
               </span>
-              <span className="text-slate-400">{new Date(agendamento.dataHora).toLocaleString()} · {agendamento.status}</span>
+              <span className="flex items-center gap-3 text-slate-400">
+                <span>{new Date(agendamento.dataHora).toLocaleString()} · {agendamento.status}</span>
+                {agendamento.status === "AGENDADO" && (
+                  <button
+                    type="button"
+                    onClick={() => void cancelarAgendamento(agendamento.id)}
+                    className="rounded-lg border border-red-400/20 bg-red-500/10 px-2 py-1 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </span>
             </li>
           ))}
           {agendamentos.length === 0 && <li className="py-2 text-sm text-slate-500">Você ainda não possui agendamentos.</li>}

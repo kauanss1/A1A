@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { Download, UserX } from "lucide-react";
 import { api } from "../services/api";
 import axios from "axios";
 
@@ -28,6 +29,7 @@ export default function ClientesPage() {
   const [totalClientes, setTotalClientes] = useState(0);
   const [carregandoClientes, setCarregandoClientes] = useState(true);
   const [erroLista, setErroLista] = useState("");
+  const [mensagemLgpd, setMensagemLgpd] = useState("");
 
   const carregarClientes = useCallback(async () => {
     setCarregandoClientes(true);
@@ -90,8 +92,38 @@ export default function ClientesPage() {
     }
   }
 
+  async function exportarLgpd(clienteId: number, nome: string) {
+    try {
+      const { data } = await api.get(`/clientes/${clienteId}/lgpd/exportacao`);
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `lgpd-cliente-${clienteId}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      setMensagemLgpd(`Dados de ${nome} exportados.`);
+    } catch {
+      setMensagemLgpd("Nao foi possivel exportar os dados.");
+    }
+  }
+
+  async function anonimizarCliente(clienteId: number, nome: string) {
+    if (!window.confirm(`Anonimizar os dados de "${nome}"? Esta acao nao pode ser desfeita.`)) return;
+    try {
+      await api.delete(`/clientes/${clienteId}/anonimizacao`);
+      setMensagemLgpd(`Dados de ${nome} anonimizados.`);
+      await carregarClientes();
+    } catch {
+      setMensagemLgpd("Nao foi possivel anonimizar o cliente.");
+    }
+  }
+
   return (
-    <section className="mx-auto max-w-2xl space-y-6">
+    <section className="mx-auto max-w-4xl space-y-6">
       <div>
         <p className="page-eyebrow">Relacionamento</p>
         <h1 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">Clientes cadastrados</h1>
@@ -105,6 +137,11 @@ export default function ClientesPage() {
           </div>
         </div>
         {erroLista && <p role="alert" className="text-sm text-red-300">{erroLista}</p>}
+        {mensagemLgpd && (
+          <p role="status" className="rounded-xl border border-brand-400/20 bg-brand-500/10 px-4 py-2 text-sm text-brand-300">
+            {mensagemLgpd}
+          </p>
+        )}
         {carregandoClientes ? (
           <p className="text-sm text-slate-400">Carregando clientes...</p>
         ) : clientes.length === 0 ? (
@@ -114,22 +151,45 @@ export default function ClientesPage() {
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
+                  <th className="px-3 py-3">ID</th>
                   <th className="px-3 py-3">Nome</th>
                   <th className="px-3 py-3">CPF</th>
                   <th className="px-3 py-3">Telefone</th>
                   <th className="px-3 py-3">E-mail</th>
                   <th className="px-3 py-3">Cadastro</th>
+                  <th className="px-3 py-3">LGPD</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
                 {clientes.map((cliente) => (
                   <tr key={cliente.id} className="text-slate-300">
+                    <td className="px-3 py-3 text-slate-500">{cliente.id}</td>
                     <td className="px-3 py-3 font-medium text-white">{cliente.nome}</td>
                     <td className="px-3 py-3">{cliente.cpf}</td>
                     <td className="px-3 py-3">{cliente.telefone}</td>
                     <td className="px-3 py-3">{cliente.email}</td>
                     <td className="px-3 py-3">
                       {cliente.dataCadastro ? new Date(`${cliente.dataCadastro}T12:00:00`).toLocaleDateString("pt-BR") : "—"}
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          title="Exportar dados (LGPD)"
+                          onClick={() => void exportarLgpd(cliente.id, cliente.nome)}
+                          className="rounded-lg border border-white/10 p-1.5 text-slate-400 hover:text-brand-300"
+                        >
+                          <Download size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          title="Anonimizar (LGPD)"
+                          onClick={() => void anonimizarCliente(cliente.id, cliente.nome)}
+                          className="rounded-lg border border-white/10 p-1.5 text-slate-400 hover:text-red-300"
+                        >
+                          <UserX size={13} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

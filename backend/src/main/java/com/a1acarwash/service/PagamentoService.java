@@ -78,10 +78,13 @@ public class PagamentoService {
         pagamento.setValor(os.getValorTotal());
         pagamento.setFormaPagamento(request.formaPagamento());
         pagamento.setStatus(StatusPagamento.PENDENTE);
-        pagamento.processar();
 
-        if (request.formaPagamento() == FormaPagamento.CARTAO_CREDITO
-                || request.formaPagamento() == FormaPagamento.CARTAO_DEBITO) {
+        // processar() retorna true para dinheiro/pix (aprovado diretamente no dominio)
+        // e false para cartao (precisa de autorizacao da operadora)
+        boolean aprovadoPeloDominio = pagamento.processar();
+
+        if (!aprovadoPeloDominio) {
+            // cartao: encaminha para gateway externo
             pagamento.setDadosPagamentoCriptografados(
                     aes256Service.encrypt(
                             "operadora=mock;ordem=" + ordemServicoId
@@ -101,10 +104,8 @@ public class PagamentoService {
             } else {
                 pagamento.setStatus(StatusPagamento.RECUSADO);
             }
-        } else {
-            pagamento.setStatus(StatusPagamento.APROVADO);
-            pagamento.setDataPagamento(LocalDateTime.now());
         }
+        // else: dinheiro/pix ja foram aprovados pelo dominio em processar()
 
         os.setPagamento(pagamento);
         if (pagamento.getStatus() == StatusPagamento.APROVADO) {

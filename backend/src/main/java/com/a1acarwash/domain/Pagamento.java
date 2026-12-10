@@ -41,13 +41,28 @@ public class Pagamento {
     @Column(name = "dados_pagamento_criptografados", length = 2048)
     private String dadosPagamentoCriptografados;
 
-    public void processar() {
+    /**
+     * Processa o pagamento conforme a forma escolhida, conforme UC06 / Dicionario de Dados (Secao 6.2).
+     * Para DINHEIRO e PIX: aprova diretamente, grava dataPagamento e retorna true.
+     * Para cartao: retorna false (aprovacao depende da operadora, gerenciada pelo servico).
+     * Se ja APROVADO, retorna false (nao reprocessar).
+     *
+     * @return true se aprovado pelo dominio (dinheiro/pix); false se requer operadora (cartao) ou ja aprovado
+     */
+    public boolean processar() {
         if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Valor de pagamento invalido.");
         }
         if (status == StatusPagamento.APROVADO) {
-            throw new IllegalStateException("Pagamento ja confirmado.");
+            return false;
         }
+        if (formaPagamento == FormaPagamento.DINHEIRO || formaPagamento == FormaPagamento.PIX) {
+            status = StatusPagamento.APROVADO;
+            dataPagamento = java.time.LocalDateTime.now();
+            return true;
+        }
+        // CARTAO_CREDITO / CARTAO_DEBITO: aguarda autorizacao da operadora (servico)
+        return false;
     }
 
     public String gerarRecibo() {

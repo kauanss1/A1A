@@ -141,6 +141,20 @@ public class OrdemServicoService {
             AtualizarStatusRequest request
     ) {
         OrdemServico os = buscar(id);
+
+        // Atribuir lavador se informado e OS ainda nao tiver um
+        if (request.lavadorAtendenteId() != null && os.getLavadorAtendente() == null) {
+            LavadorAtendente lavador = lavadorRepository.findById(request.lavadorAtendenteId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Lavador nao encontrado."));
+            if (!lavador.isAtivo() || lavador.getStatus() != StatusFuncionario.DISPONIVEL) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Lavador nao esta disponivel.");
+            }
+            os.setLavadorAtendente(lavador);
+            lavador.setStatus(StatusFuncionario.OCUPADO);
+        }
+
         if (request.status() == StatusOS.CANCELADO) {
             os.cancelar();
         } else {
@@ -149,7 +163,7 @@ public class OrdemServicoService {
                     && os.getLavadorAtendente() == null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "OS sem lavador nao pode iniciar."
+                        "OS sem lavador nao pode iniciar. Atribua um lavador antes."
                 );
             }
             if (request.status() == StatusOS.FINALIZADO

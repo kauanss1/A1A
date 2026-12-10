@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock3 } from "lucide-react";
+import { CheckCircle2, Clock3, XCircle } from "lucide-react";
 import { api } from "../services/api";
 import type { Agendamento } from "../types";
 
@@ -8,6 +8,7 @@ export default function AgendamentosPage() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [aprovandoId, setAprovandoId] = useState<number | null>(null);
+  const [recusandoId, setRecusandoId] = useState<number | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -35,6 +36,20 @@ export default function AgendamentosPage() {
       setErro(error?.response?.data?.message ?? "Não foi possível aprovar o agendamento.");
     } finally {
       setAprovandoId(null);
+    }
+  }
+
+  async function recusar(id: number) {
+    if (!window.confirm(`Recusar o agendamento #${id}?`)) return;
+    setRecusandoId(id);
+    try {
+      await api.delete(`/agendamentos/${id}`);
+      setAgendamentos((atuais) => atuais.filter((agendamento) => agendamento.id !== id));
+      setErro("");
+    } catch (error: any) {
+      setErro(error?.response?.data?.message ?? "Não foi possível recusar o agendamento.");
+    } finally {
+      setRecusandoId(null);
     }
   }
 
@@ -74,14 +89,25 @@ export default function AgendamentosPage() {
                 </p>
               </div>
               {agendamento.status === "AGENDADO" && (
-                <button
-                  type="button"
-                  className="primary-action shrink-0"
-                  disabled={aprovandoId !== null}
-                  onClick={() => void aprovar(agendamento.id)}
-                >
-                  {aprovandoId === agendamento.id ? "Aprovando..." : "Aprovar e gerar OS"}
-                </button>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="primary-action"
+                    disabled={aprovandoId !== null || recusandoId !== null}
+                    onClick={() => void aprovar(agendamento.id)}
+                  >
+                    {aprovandoId === agendamento.id ? "Aprovando..." : "Aprovar e gerar OS"}
+                  </button>
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+                    disabled={aprovandoId !== null || recusandoId !== null}
+                    onClick={() => void recusar(agendamento.id)}
+                  >
+                    <XCircle size={15} aria-hidden="true" />
+                    {recusandoId === agendamento.id ? "Recusando..." : "Recusar"}
+                  </button>
+                </div>
               )}
             </article>
           ))}

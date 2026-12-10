@@ -83,6 +83,24 @@ export default function PagamentosPage() {
     }));
   }
 
+  async function baixarComprovante(pagamentoId: number) {
+    try {
+      const resposta = await api.get(`/pagamentos/${pagamentoId}/comprovante.pdf`, {
+        responseType: "blob",
+      });
+      const url = URL.createObjectURL(new Blob([resposta.data], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `comprovante-${pagamentoId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Não foi possível baixar o comprovante. Tente novamente.");
+    }
+  }
+
   async function processarPagamento(osId: number) {
     const estado = pagamentos[osId];
     if (!estado) return;
@@ -202,15 +220,14 @@ export default function PagamentosPage() {
                       )}
                     </div>
                     {estado.resultado.status === "APROVADO" && (
-                      <a
-                        href={`/api/pagamentos/${estado.resultado.id}/comprovante.pdf`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => void baixarComprovante(estado.resultado!.id)}
                         className="flex w-fit items-center gap-2 rounded-xl border border-brand-400/25 bg-brand-500/10 px-4 py-2 text-sm font-semibold text-brand-300 transition hover:bg-brand-500/20"
                       >
                         <Download size={15} aria-hidden="true" />
                         Baixar comprovante PDF
-                      </a>
+                      </button>
                     )}
                     {estado.resultado.status === "RECUSADO" && (
                       <button

@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ClipboardList, Play, CheckCircle2, Trash2, Search, Plus, RefreshCw } from "lucide-react";
+import { ClipboardList, Play, CheckCircle2, Trash2, Search, Plus, RefreshCw, UserPlus } from "lucide-react";
 import { api } from "../services/api";
 import StatusBadge from "../components/StatusBadge";
 import type { StatusOS, TipoServico } from "../types";
@@ -40,6 +40,9 @@ export default function OrdensPage() {
   const [erroLista, setErroLista] = useState("");
   const [atualizandoId, setAtualizandoId] = useState<number | null>(null);
   const [mensagemAcao, setMensagemAcao] = useState("");
+  /* Atribuir lavador a OS existente */
+  const [atribuindoLavadorOsId, setAtribuindoLavadorOsId] = useState<number | null>(null);
+  const [lavadorAtribuirId, setLavadorAtribuirId] = useState("");
 
   /* ── Nova OS ── */
   const [cpfBusca, setCpfBusca] = useState("");
@@ -96,15 +99,39 @@ export default function OrdensPage() {
     void carregarOrdens();
   }, [carregarOrdens]);
 
-  async function atualizarStatus(id: number, novoStatus: StatusOS) {
+  async function atualizarStatus(id: number, novoStatus: StatusOS, lavadorId?: number) {
     setAtualizandoId(id);
     setMensagemAcao("");
     try {
-      const { data } = await api.patch<OrdemServico>(`/ordens-servico/${id}/status`, { status: novoStatus });
+      const payload: Record<string, unknown> = { status: novoStatus };
+      if (lavadorId) payload.lavadorAtendenteId = lavadorId;
+      const { data } = await api.patch<OrdemServico>(`/ordens-servico/${id}/status`, payload);
       setOrdens((atuais) => atuais.map((os) => (os.id === id ? data : os)));
       setMensagemAcao(`OS #${id} atualizada para ${novoStatus}.`);
+      setAtribuindoLavadorOsId(null);
+      setLavadorAtribuirId("");
     } catch (error: any) {
       setMensagemAcao(error?.response?.data?.message ?? "Não foi possível atualizar o status.");
+    } finally {
+      setAtualizandoId(null);
+    }
+  }
+
+  async function atribuirLavador(osId: number) {
+    if (!lavadorAtribuirId) return;
+    setAtualizandoId(osId);
+    setMensagemAcao("");
+    try {
+      const os = ordens.find((o) => o.id === osId);
+      if (!os) return;
+      const payload = { status: os.status, lavadorAtendenteId: Number(lavadorAtribuirId) };
+      const { data } = await api.patch<OrdemServico>(`/ordens-servico/${osId}/status`, payload);
+      setOrdens((atuais) => atuais.map((o) => (o.id === osId ? data : o)));
+      setMensagemAcao(`Lavador atribuído à OS #${osId}.`);
+      setAtribuindoLavadorOsId(null);
+      setLavadorAtribuirId("");
+    } catch (error: any) {
+      setMensagemAcao(error?.response?.data?.message ?? "Não foi possível atribuir o lavador.");
     } finally {
       setAtualizandoId(null);
     }
@@ -304,6 +331,47 @@ export default function OrdensPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                      {/* Atribuir lavador (apenas OS AGUARDANDO sem lavador) */}
+                      {os.status === "AGUARDANDO" && !os.lavadorAtendenteId && (
+                        atribuindoLavadorOsId === os.id ? (
+                          <div className="flex items-center gap-2">
+                            <select
+                              className="field-control text-xs"
+                              value={lavadorAtribuirId}
+                              onChange={(e) => setLavadorAtribuirId(e.target.value)}
+                            >
+                              <option value="">Selecionar lavador</option>
+                              {funcionarios.filter((f) => f.ativo && f.status === "DISPONIVEL").map((f) => (
+                                <option key={f.id} value={f.id}>{f.nome} · {f.especialidade}</option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              disabled={!lavadorAtribuirId || atualizandoId !== null}
+                              onClick={() => void atribuirLavador(os.id)}
+                              className="rounded-lg border border-brand-400/25 bg-brand-500/10 px-2 py-1.5 text-xs font-semibold text-brand-300 disabled:opacity-50"
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => { setAtribuindoLavadorOsId(null); setLavadorAtribuirId(""); }}
+                              className="rounded-lg border border-white/10 px-2 py-1.5 text-xs text-slate-400"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={atualizandoId !== null}
+                            onClick={() => setAtribuindoLavadorOsId(os.id)}
+                            className="flex items-center gap-2 rounded-xl border border-brand-400/20 bg-brand-500/10 px-3 py-2 text-xs font-semibold text-brand-300 transition hover:bg-brand-500/20 disabled:opacity-50"
+                          >
+                            <UserPlus size={14} aria-hidden="true" /> Atribuir lavador
+                          </button>
+                        )
+                      )}
                       {os.status === "AGUARDANDO" && (
                         <button
                           type="button"
@@ -324,7 +392,8 @@ export default function OrdensPage() {
                           <CheckCircle2 size={14} aria-hidden="true" /> Marcar como pronta
                         </button>
                       )}
-                      {(os.status === "AGUARDANDO" || os.status === "EM_LAVAGEM") && (
+                      {/* RN01: somente AGUARDANDO pode ser cancelada */}
+                      {os.status === "AGUARDANDO" && (
                         <button
                           type="button"
                           disabled={atualizandoId !== null}
