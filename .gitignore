@@ -21,3 +21,6 @@ frontend/vite.config.d.ts
 
 # Docker local data
 postgres-data/
+
+# CA local de inspeção HTTPS (Avast etc.); não partilhar
+**/certs/*.crt
