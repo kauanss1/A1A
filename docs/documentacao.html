@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>A1A Car Wash — Documentação do sistema</title>
+<style>
+  :root {
+    --ink: #0e1520;
+    --muted: #4b5568;
+    --line: #d7dee8;
+    --paper: #ffffff;
+    --wash: #f4f7fb;
+    --brand: #1d4ed8;
+    --brand-soft: #e8f0fe;
+    --ok: #0f766e;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: white;
+    font-family: "Segoe UI", Calibri, sans-serif;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  @page {
+    size: A4;
+    margin: 16mm 15mm 18mm 15mm;
+    @bottom-left {
+      content: "A1A Car Wash  ·  Documentação do sistema";
+      font-family: "Segoe UI", Calibri, sans-serif;
+      font-size: 8.5pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: counter(page);
+      font-family: "Segoe UI", Calibri, sans-serif;
+      font-size: 8.5pt;
+      color: #6b7280;
+    }
+  }
+
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  h1, h2, h3, h4 { line-height: 1.2; font-weight: 650; }
+  h2 { font-size: 16.5pt; margin: 0 0 8px; color: #0b1f44; }
+  h3 { font-size: 12.5pt; margin: 16px 0 6px; color: #16315f; }
+  h4 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 0 0 8px; }
+  a { color: var(--brand); text-decoration: none; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 9.2pt;
+    background: #eef2f7;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+
+  .cover {
+    height: 296mm;
+    padding: 22mm 18mm 16mm;
+    background: #07111f;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    page-break-after: always;
+  }
+  .cover .mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #1d4ed8;
+    margin-bottom: 28px;
+  }
+  .cover .kicker {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 9pt;
+    color: #93c5fd;
+    margin: 0 0 10px;
+  }
+  .cover h1 {
+    font-size: 42pt;
+    margin: 0;
+    letter-spacing: -0.03em;
+  }
+  .cover .subtitle {
+    margin-top: 10px;
+    font-size: 16pt;
+    color: #dbe7f5;
+    max-width: 140mm;
+  }
+  .cover .rule {
+    width: 56px;
+    height: 3px;
+    background: #38bdf8;
+    margin: 22px 0 18px;
+  }
+  .cover .meta {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+    border-top: 1px solid rgba(255,255,255,0.16);
+    padding-top: 16px;
+  }
+  .cover dt {
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin: 0;
+  }
+  .cover dd { margin: 2px 0 0; font-size: 11pt; }
+
+  .chapter ~ .chapter { break-before: page; page-break-before: always; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .card, .flow { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+
+  .lead { font-size: 12pt; color: #1f2937; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 9.4pt;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    padding: 5px 6px;
+  }
+  th {
+    background: #0f2748;
+    color: white;
+    font-weight: 600;
+    border-bottom: none;
+  }
+  tr:nth-child(even) td { background: var(--wash); }
+
+  ul, ol { margin: 4px 0 10px; padding-left: 18px; }
+  li { margin: 2px 0; }
+
+  .card {
+    background: var(--wash);
+    border-left: 3px solid var(--brand);
+    padding: 8px 12px;
+    margin: 8px 0 12px;
+  }
+  .card strong { color: #0b1f44; }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 8px 0 12px;
+  }
+  .step {
+    background: var(--brand-soft);
+    color: #1e3a8a;
+    border: 1px solid #c7d7f5;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 9pt;
+    font-weight: 650;
+  }
+  .arrow { color: #64748b; font-size: 12pt; }
+
+  .toc a { color: inherit; }
+  .toc li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  .tree {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 8.6pt;
+    background: #0f1724;
+    color: #e5eef8;
+    padding: 12px 14px;
+    white-space: pre;
+    line-height: 1.4;
+    margin: 8px 0 12px;
+  }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="mark"></div>
+  <p class="kicker">IFTM · Campus Paracatu</p>
+  <p class="kicker" style="color:#cbd5e1; letter-spacing:0.04em; text-transform:none; font-size:11pt;">Análise e Projetos Orientados a Objetos</p>
+  <h1>A1A Car Wash</h1>
+  <p class="subtitle">Documentação do sistema web de gestão de lava-rápido.</p>
+  <div class="rule"></div>
+  <p style="max-width:150mm; color:#cbd5e1; margin:0;">
+    Este documento descreve o sistema como ele está implementado: arquitetura,
+    modelo de domínio, regras de negócio, perfis de acesso, API, segurança,
+    banco de dados e forma de execução local.
+  </p>
+  <dl class="meta">
+    <div><dt>Versão</dt><dd>0.1.0</dd></div>
+    <div><dt>Documento</dt><dd>Dezembro de 2026</dd></div>
+    <div><dt>Backend</dt><dd>Java 21 e Spring Boot 3.4.1</dd></div>
+    <div><dt>Frontend</dt><dd>React 18, TypeScript e Vite</dd></div>
+    <div><dt>Banco</dt><dd>PostgreSQL 16 e Flyway</dd></div>
+    <div><dt>Pacote</dt><dd>com.a1acarwash</dd></div>
+  </dl>
+</section>
+
+<section class="chapter">
+  <h2>Sumário</h2>
+  <ol class="toc">
+    <li><a href="#sistema">O sistema</a></li>
+    <li><a href="#arquitetura">Arquitetura</a></li>
+    <li><a href="#dominio">Modelo de domínio</a></li>
+    <li><a href="#regras">Regras de negócio e fluxos</a></li>
+    <li><a href="#interface">Interface por perfil</a></li>
+    <li><a href="#api">Contrato da API</a></li>
+    <li><a href="#seguranca">Segurança e privacidade</a></li>
+    <li><a href="#operacao">Persistência, execução e testes</a></li>
+    <li><a href="#rastreio">Rastreabilidade e evolução da modelagem</a></li>
+  </ol>
+  <div class="card">
+    <strong>Como ler.</strong> Os capítulos 1 a 4 explicam o que o sistema faz e como o código está organizado.
+    Os capítulos 5 a 8 servem de manual de uso, de integração e de execução.
+    O capítulo 9 registra o vínculo com os requisitos e o que mudou entre a modelagem e o código.
+  </div>
+</section>
+
+<section class="chapter" id="sistema">
+  <h2>1. O sistema</h2>
+  <p class="lead">O A1A Car Wash é um sistema web acadêmico para operar um lava-rápido: cadastro de pessoas e veículos, catálogo de serviços, agendamento, ordem de serviço, pagamento e relatórios.</p>
+  <p>Foi desenvolvido para a disciplina de Análise e Projetos Orientados a Objetos do IFTM Campus Paracatu. O código segue a nomenclatura do diagrama de classes (Pessoa, LavadorAtendente, OrdemServico, TipoServico) e separa a regra de objeto da persistência.</p>
+
+  <h3>1.1 O que o sistema cobre</h3>
+  <ul>
+    <li>Autenticação com três perfis: gerente, atendente/lavador e cliente.</li>
+    <li>Cadastro de clientes pela equipe e autorregistro público, com consentimento LGPD.</li>
+    <li>Veículos vinculados a um cliente, com placa única.</li>
+    <li>Tipos de serviço com preço, duração, categoria e situação ativo/inativo.</li>
+    <li>Agenda semanal e exceções (feriado ou horário especial) definidas pelo gerente.</li>
+    <li>Pedido de lavagem pelo cliente, confirmação pela equipe e criação da ordem de serviço.</li>
+    <li>Ciclo da ordem: aguardando, em lavagem, pronta, finalizada ou cancelada.</li>
+    <li>Pagamento em dinheiro, Pix ou cartão, com comprovante em PDF.</li>
+    <li>Histórico por cliente e por veículo, faturamento, serviços realizados e desempenho dos lavadores.</li>
+    <li>Anonimização e exportação dos dados pessoais do cliente.</li>
+  </ul>
+
+  <h3>1.2 O que ficou de fora</h3>
+  <ul>
+    <li>Não há operadora real de cartão. O gateway é um mock que aprova valores de até R$ 5.000,00.</li>
+    <li>Não há aplicativo móvel nativo. A interface é uma aplicação web responsiva.</li>
+    <li>Não há endpoint de desconto. O valor da ordem é a soma dos itens, com o preço copiado no momento do pedido.</li>
+    <li>A comissão de gerente e de lavador existe como método de domínio e, na implementação atual, retorna zero. O relatório de desempenho não depende desse cálculo.</li>
+  </ul>
+
+  <h3>1.3 Stack</h3>
+  <table>
+    <thead><tr><th>Camada</th><th>Escolha</th><th>Papel no projeto</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td>Java 21, Spring Boot 3.4.1</td><td>API REST com Web, Data JPA, Validation, Security e Actuator</td></tr>
+      <tr><td>Persistência</td><td>PostgreSQL 16 e Flyway</td><td>Esquema versionado; o Hibernate apenas valida o modelo (<code>ddl-auto: validate</code>)</td></tr>
+      <tr><td>Contrato</td><td>SpringDoc OpenAPI 2.7.0</td><td>Swagger em <code>/swagger-ui.html</code></td></tr>
+      <tr><td>Autenticação</td><td>JWT (jjwt 0.12.6) e BCrypt</td><td>Sessão stateless, validade padrão de 8 horas</td></tr>
+      <tr><td>Comprovante</td><td>OpenPDF 1.3.30</td><td>PDF do pagamento aprovado</td></tr>
+      <tr><td>Frontend</td><td>React 18, TypeScript, Vite 6, Tailwind CSS 3</td><td>Interface por perfil, com React Router 7</td></tr>
+      <tr><td>Infraestrutura</td><td>Docker Compose</td><td>PostgreSQL, backend e frontend Nginx no mesmo ambiente</td></tr>
+      <tr><td>Testes</td><td>JUnit 5, Mockito, Testcontainers e H2</td><td>Regras de domínio, autenticação, JWT, AES e agendamento</td></tr>
+    </tbody>
+  </table>
+  <p>A alternativa considerada foi Node.js com NestJS, mais homogênea com o TypeScript do frontend. A stack Java foi mantida pela compatibilidade com a disciplina e pelo suporte maduro de JPA e migrations.</p>
+</section>
+
+<section class="chapter" id="arquitetura">
+  <h2>2. Arquitetura</h2>
+  <p>O backend é uma API em camadas. O frontend é uma single-page application que fala com essa API por HTTP, enviando o JWT no cabeçalho <code>Authorization</code>. No navegador e no container do frontend, as chamadas usam o prefixo <code>/api</code>, que o Vite (desenvolvimento) ou o Nginx (Docker) removem antes de encaminhar ao Spring na porta 8080.</p>
+
+  <h3>2.1 Camadas</h3>
+  <table>
+    <thead><tr><th>Pacote</th><th>Responsabilidade</th></tr></thead>
+    <tbody>
+      <tr><td><code>controller</code></td><td>Recebe HTTP, aplica o perfil e devolve DTOs. Não contém regra de negócio.</td></tr>
+      <tr><td><code>service</code></td><td>Orquestra transações, valida o caso de uso e conversa com repositórios e gateway.</td></tr>
+      <tr><td><code>domain</code></td><td>Entidades JPA, enums e métodos de objeto: transição de status, cálculo do total, processamento do pagamento.</td></tr>
+      <tr><td><code>dto</code></td><td>Records de entrada e saída. Isolam o contrato da API das entidades.</td></tr>
+      <tr><td><code>repository</code></td><td>Spring Data JPA. Consultas por status, placa, CPF, cliente e fila de ordens.</td></tr>
+      <tr><td><code>config</code></td><td>Segurança, JWT, AES-256, CORS, usuário corrente, validador de documento e carga do gerente inicial.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Padrões usados</h3>
+  <ul>
+    <li><strong>Service e Repository.</strong> A persistência e a coordenação entre objetos ficam nos serviços. O domínio guarda a regra que faz sentido no próprio objeto, como <code>OrdemServico.cancelar()</code> e <code>Pagamento.processar()</code>.</li>
+    <li><strong>Gateway.</strong> <code>OperadoraCartaoGateway</code> esconde a autorização de cartão. A implementação entregue é <code>MockOperadoraCartaoGateway</code>.</li>
+    <li><strong>Herança JOINED.</strong> <code>Pessoa</code> e <code>Funcionario</code> usam <code>InheritanceType.JOINED</code>. Cada especialização tem a própria tabela e compartilha a chave. Evita uma tabela única cheia de colunas nulas; as consultas de pessoa fazem join.</li>
+    <li><strong>DTO.</strong> A tela e o Swagger enxergam records de request e response, não as entidades.</li>
+  </ul>
+  <p>O comprovante em PDF é montado em <code>PagamentoService.gerarComprovante</code>. O domínio oferece o texto curto em <code>Pagamento.gerarRecibo()</code>, usado quando o pagamento já está aprovado. Não há uma classe Factory separada para o recibo.</p>
+
+  <h3>2.3 Organização do repositório</h3>
+  <div class="tree">A1A/
+├── backend/
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/main/java/com/a1acarwash/
+│       ├── config/  controller/  domain/  dto/  repository/  service/
+│       └── src/main/resources/application.yml
+│           └── db/migration/   (V1 a V11)
+├── frontend/
+│   ├── Dockerfile  nginx.conf  package.json
+│   └── src/  (pages, components, services, auth)
+├── docs/
+├── docker-compose.yml
+└── README.md</div>
+
+  <h3>2.4 Tratamento de erro</h3>
+  <p><code>ApiExceptionHandler</code> traduz falhas de validação e exceções de negócio para JSON. Pedido sem token recebe HTTP 401 com a mensagem de autenticação obrigatória. Token válido sem o papel exigido recebe HTTP 403. Regra violada no serviço costuma voltar como 400 ou 409, conforme o caso (transição inválida ou pagamento já confirmado).</p>
+</section>
+
+<section class="chapter" id="dominio">
+  <h2>3. Modelo de domínio</h2>
+  <p>A raiz da identidade é <code>Pessoa</code>, abstrata. Dela saem <code>Cliente</code> e <code>Funcionario</code>. De <code>Funcionario</code> saem <code>Gerente</code> e <code>LavadorAtendente</code>. O discriminador JPA fica na coluna <code>dtype</code> da tabela <code>pessoa</code>.</p>
+
+  <h3>3.1 Pessoas</h3>
+  <table>
+    <thead><tr><th>Classe</th><th>Atributos próprios</th><th>Ideia</th></tr></thead>
+    <tbody>
+      <tr><td>Pessoa</td><td>nome, cpf, telefone, email, senha, perfil, ativo</td><td>Identidade comum. CPF e e-mail são únicos. A senha é armazenada com BCrypt.</td></tr>
+      <tr><td>Cliente</td><td>dataCadastro, consentimentoLGPD, veículos</td><td>Dono dos veículos e das ordens. Pode consultar histórico e solicitar agendamento.</td></tr>
+      <tr><td>Funcionario</td><td>salario, dataAdmissao</td><td>Classe abstrata. Declara <code>calcularComissao()</code>.</td></tr>
+      <tr><td>Gerente</td><td>matricula</td><td>Cadastra, edita e desativa lavadores; cadastra tipo de serviço; ponto de entrada dos relatórios.</td></tr>
+      <tr><td>LavadorAtendente</td><td>especialidade, status, gerente</td><td>Executa a lavagem e registra pagamento. O vínculo com o gerente é opcional.</td></tr>
+    </tbody>
+  </table>
+  <p>O perfil de acesso é o enum <code>PerfilUsuario</code>: <code>GERENTE</code>, <code>ATENDENTE_LAVADOR</code> e <code>CLIENTE</code>. O status operacional do lavador é <code>DISPONIVEL</code>, <code>OCUPADO</code>, <code>FOLGA</code> ou <code>INATIVO</code>.</p>
+
+  <h3>3.2 Operação do lava-rápido</h3>
+  <table>
+    <thead><tr><th>Classe</th><th>Relação principal</th><th>Papel</th></tr></thead>
+    <tbody>
+      <tr><td>Veiculo</td><td>muitos para um Cliente</td><td>Placa única, modelo e cor.</td></tr>
+      <tr><td>TipoServico</td><td>catálogo independente</td><td>Descrição, preço base, duração em minutos, categoria e flag ativo.</td></tr>
+      <tr><td>Agendamento</td><td>cliente, veículo e itens</td><td>Pedido de horário. Ainda não é uma ordem de serviço.</td></tr>
+      <tr><td>AgendamentoItemServico</td><td>agendamento e tipo de serviço</td><td>Guarda quantidade e o preço unitário da época do pedido.</td></tr>
+      <tr><td>OrdemServico</td><td>cliente, veículo, lavador, pagamento e, se houver, agendamento</td><td>Trabalho em andamento. Valor total calculado pelos itens.</td></tr>
+      <tr><td>ItemServico</td><td>ordem e tipo de serviço</td><td>Linha da ordem, com preço unitário congelado.</td></tr>
+      <tr><td>Pagamento</td><td>um para uma ordem</td><td>Valor, forma, status, data e metadados criptografados.</td></tr>
+      <tr><td>OperadoraCartao</td><td>entidade de domínio</td><td>Nome e bandeira. A autorização efetiva passa pelo gateway.</td></tr>
+      <tr><td>HorarioFuncionamento</td><td>um registro por dia da semana</td><td>Aberto ou fechado, com abertura e fechamento.</td></tr>
+      <tr><td>ExcecaoAgenda</td><td>uma data única</td><td>Feriado (fechado) ou horário especial daquele dia.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 Enums de estado</h3>
+  <table>
+    <thead><tr><th>Enum</th><th>Valores</th></tr></thead>
+    <tbody>
+      <tr><td>StatusAgendamento</td><td>AGENDADO, CONFIRMADO, CANCELADO, FINALIZADO</td></tr>
+      <tr><td>StatusOS</td><td>AGUARDANDO, EM_LAVAGEM, PRONTO, FINALIZADO, CANCELADO</td></tr>
+      <tr><td>StatusPagamento</td><td>PENDENTE, AUTORIZADO, APROVADO, RECUSADO, ESTORNADO</td></tr>
+      <tr><td>FormaPagamento</td><td>DINHEIRO, CARTAO_CREDITO, CARTAO_DEBITO, PIX</td></tr>
+      <tr><td>CategoriaServico</td><td>LAVAGEM_SIMPLES, LAVAGEM_COMPLETA, CERA, HIGIENIZACAO</td></tr>
+    </tbody>
+  </table>
+  <p>Pagamento confirmado, para efeito de negócio, é o status <code>APROVADO</code>. <code>AUTORIZADO</code> é o estado intermediário do cartão, enquanto a operadora ainda não respondeu de forma definitiva. Na implementação atual essa passagem acontece na mesma transação do mock.</p>
+</section>
+
+<section class="chapter" id="regras">
+  <h2>4. Regras de negócio e fluxos</h2>
+
+  <h3>4.1 Agenda</h3>
+  <p>A migration V11 abre o lava-rápido de segunda a sábado, das 08:00 às 18:00, e fecha o domingo. O gerente altera essa grade em <code>/gerente/agenda</code> e pode incluir uma exceção por data: fechamento ou horário diferente.</p>
+  <ul>
+    <li>O cliente só escolhe serviço ativo, veículo próprio, data aberta e horário dentro da grade.</li>
+    <li>Data passada, dia fechado e data que já tem agendamento ativo ficam indisponíveis.</li>
+    <li>Agendamento cancelado libera a data de novo.</li>
+    <li>O horário pedido e o cancelamento exigem pelo menos uma hora de antecedência.</li>
+    <li>O pedido nasce <code>AGENDADO</code> e não cria ordem de serviço.</li>
+    <li>Gerente ou atendente confirma em <code>/agendamentos</code>. O status passa a <code>CONFIRMADO</code> e nasce uma ordem <code>AGUARDANDO</code>, copiando os preços registrados no pedido.</li>
+  </ul>
+
+  <h3>4.2 Ordem de serviço</h3>
+  <p>O serviço só aceita estas transições:</p>
+  <div class="flow">
+    <span class="step">AGUARDANDO</span><span class="arrow">→</span>
+    <span class="step">EM_LAVAGEM</span><span class="arrow">→</span>
+    <span class="step">PRONTO</span><span class="arrow">→</span>
+    <span class="step">FINALIZADO</span>
+  </div>
+  <ul>
+    <li>De <code>AGUARDANDO</code> também é possível ir para <code>CANCELADO</code>. Esse é o único momento em que o cancelamento é aceito (RN01).</li>
+    <li>Ordem finalizada ou cancelada não muda mais de status.</li>
+    <li>Entrar em <code>EM_LAVAGEM</code> exige um lavador atribuído. Sem lavador, a API recusa o início.</li>
+    <li>Ao ser atribuído, o lavador disponível fica <code>OCUPADO</code>.</li>
+    <li><code>FINALIZADO</code> pela tela de status só é aceito a partir de <code>PRONTO</code>. O pagamento aprovado também finaliza a ordem.</li>
+    <li>O valor total é a soma de quantidade vezes preço unitário dos itens. O preço do catálogo posterior não reescreve a ordem já aberta.</li>
+    <li>Quando um lavador é liberado, o sistema pode atribuí-lo à ordem <code>AGUARDANDO</code> mais antiga que ainda não tem lavador.</li>
+  </ul>
+
+  <h3>4.3 Pagamento</h3>
+  <p>Só uma ordem <code>PRONTO</code> pode ser paga. Se já existe pagamento <code>APROVADO</code>, a API responde conflito.</p>
+  <ul>
+    <li>Dinheiro e Pix: <code>Pagamento.processar()</code> aprova na hora, grava a data e devolve verdadeiro.</li>
+    <li>Cartão de crédito ou débito: o domínio devolve falso. O serviço grava um metadado criptografado com AES-256, marca <code>AUTORIZADO</code> e consulta o gateway.</li>
+    <li>O mock aprova até R$ 5.000,00. Acima disso, ou se o gateway falha, o status fica <code>RECUSADO</code>.</li>
+    <li>Pagamento aprovado finaliza a ordem e libera o lavador.</li>
+    <li>O PDF do comprovante só é gerado para pagamento <code>APROVADO</code>.</li>
+  </ul>
+  <p>O número do cartão em claro não é persistido. O campo <code>dados_pagamento_criptografados</code> guarda um identificador operacional do mock (operadora, ordem e forma), cifrado com a chave <code>APP_AES_SECRET</code>.</p>
+
+  <h3>4.4 Cadastro e catálogo</h3>
+  <ul>
+    <li>CPF é obrigatório no autorregistro e passa por <code>DocumentoValidator</code>.</li>
+    <li>Senha de registro tem no mínimo 8 caracteres e precisa ser confirmada.</li>
+    <li>O consentimento LGPD precisa ser verdadeiro. Sem ele o cadastro é recusado.</li>
+    <li>Há no máximo 5 tentativas de registro por IP a cada minuto.</li>
+    <li>Somente o gerente cria, edita, ativa e desativa tipos de serviço (RN09). Desativar tira o serviço da escolha do cliente sem apagar o histórico.</li>
+    <li>Somente o gerente administra funcionários. Desativar um lavador não apaga as ordens antigas.</li>
+  </ul>
+
+  <h3>4.5 Fluxo visto pelo cliente</h3>
+  <div class="flow">
+    <span class="step">Registrar ou entrar</span><span class="arrow">→</span>
+    <span class="step">Incluir veículo</span><span class="arrow">→</span>
+    <span class="step">Escolher serviços e horário</span><span class="arrow">→</span>
+    <span class="step">Aguardar confirmação</span><span class="arrow">→</span>
+    <span class="step">Acompanhar a ordem</span>
+  </div>
+  <p>A área <code>/cliente</code> lista os veículos, os serviços ativos, o calendário do mês e os horários do dia. A ordem criada depois da confirmação aparece para o cliente, que pode cancelá-la enquanto ela estiver <code>AGUARDANDO</code>.</p>
+
+  <h3>4.6 Fluxo visto pela equipe</h3>
+  <div class="flow">
+    <span class="step">Confirmar agendamento</span><span class="arrow">→</span>
+    <span class="step">Atribuir lavador</span><span class="arrow">→</span>
+    <span class="step">Iniciar lavagem</span><span class="arrow">→</span>
+    <span class="step">Marcar pronto</span><span class="arrow">→</span>
+    <span class="step">Receber pagamento</span>
+  </div>
+  <p>A equipe também pode abrir uma ordem direto, sem agendamento prévio, pelo cadastro de ordens de serviço. O lavador é opcional nesse momento e obrigatório apenas quando a lavagem começa.</p>
+</section>
+
+<section class="chapter" id="interface">
+  <h2>5. Interface por perfil</h2>
+  <p>As rotas públicas não exigem login. O restante fica atrás de <code>RequireAuth</code>. <code>RequireRole</code> devolve a pessoa para a home do próprio perfil quando a rota não lhe pertence.</p>
+
+  <h3>5.1 Páginas públicas</h3>
+  <table>
+    <thead><tr><th>Rota</th><th>Função</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Página institucional do lava-rápido.</td></tr>
+      <tr><td><code>/login</code></td><td>Entrada com e-mail e senha. Guarda o JWT no navegador.</td></tr>
+      <tr><td><code>/registrar</code></td><td>Autorregistro de cliente. Depois do sucesso, a sessão já abre a área do cliente.</td></tr>
+      <tr><td><code>/privacidade</code></td><td>Texto sobre o tratamento de dados.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Cliente</h3>
+  <p>Home do perfil: <code>/cliente</code>. Nessa tela o cliente consulta o próprio perfil, cadastra veículo, pede lavagem, vê agendamentos e acompanha ou cancela as próprias ordens ainda aguardando.</p>
+
+  <h3>5.3 Atendente e lavador</h3>
+  <p>Home do perfil: <code>/atendimento</code>, que abre a fila de ordens. O menu também inclui ordens, agendamentos, pagamentos, clientes, veículos e histórico. Não inclui funcionários, catálogo, agenda gerencial nem relatórios.</p>
+
+  <h3>5.4 Gerente</h3>
+  <p>Home do perfil: <code>/gerente</code>, um resumo da operação. Além das telas da equipe, o gerente acessa funcionários, tipos de serviço, configuração da agenda e relatórios.</p>
+  <table>
+    <thead><tr><th>Rota</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td><code>/funcionarios</code></td><td>Lista, cria, edita e desativa lavadores atendentes.</td></tr>
+      <tr><td><code>/tipos-servico</code></td><td>Catálogo, preço, duração, categoria e ativação.</td></tr>
+      <tr><td><code>/gerente/agenda</code></td><td>Grade semanal, feriados e horários especiais.</td></tr>
+      <tr><td><code>/relatorios</code></td><td>Faturamento, serviços realizados e desempenho dos lavadores.</td></tr>
+      <tr><td><code>/clientes</code> e <code>/veiculos</code></td><td>Cadastro da equipe. A lista de clientes pagina de 10 em 10 e mostra o CPF mascarado.</td></tr>
+      <tr><td><code>/ordens</code></td><td>Abertura, filtro e mudança de status, inclusive atribuição de lavador.</td></tr>
+      <tr><td><code>/agendamentos</code></td><td>Fila de pedidos do cliente, com confirmação ou cancelamento.</td></tr>
+      <tr><td><code>/pagamentos</code></td><td>Recebimento da ordem pronta e comprovante.</td></tr>
+      <tr><td><code>/historico</code></td><td>Consulta por cliente ou por veículo.</td></tr>
+    </tbody>
+  </table>
+  <p>O menu lateral muda com o perfil. Em tela estreita ele vira uma grade; a partir da largura média fica fixo à esquerda. Sair apaga o token e volta para o login.</p>
+</section>
+
+<section class="chapter" id="api">
+  <h2>6. Contrato da API</h2>
+  <p>A base local do backend é <code>http://localhost:8080</code>. O frontend chama os mesmos caminhos com o prefixo <code>/api</code>. Os endpoints abaixo, salvo os públicos, exigem <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+  <p>O contrato interativo está em <code>http://localhost:8080/swagger-ui.html</code>. A especificação OpenAPI fica em <code>/v3/api-docs</code>. Saúde da aplicação: <code>/actuator/health</code>.</p>
+
+  <h3>6.1 Público</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Caminho</th><th>Efeito</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td><code>/auth/login</code></td><td>Devolve token, perfil, nome e id.</td></tr>
+      <tr><td>POST</td><td><code>/auth/registro-cliente</code></td><td>Cria o cliente e devolve o mesmo formato do login.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 Área do cliente</h3>
+  <p>Todos exigem o papel <code>CLIENTE</code>. O controlador usa o usuário do token, então o cliente não informa o id de outra pessoa para ler dados alheios.</p>
+  <table>
+    <thead><tr><th>Método</th><th>Caminho</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/cliente/perfil</code></td></tr>
+      <tr><td>GET, POST</td><td><code>/cliente/veiculos</code></td></tr>
+      <tr><td>GET</td><td><code>/cliente/servicos-ativos</code></td></tr>
+      <tr><td>GET</td><td><code>/cliente/calendario?mes=AAAA-MM</code></td></tr>
+      <tr><td>GET</td><td><code>/cliente/horarios-disponiveis?data=AAAA-MM-DD&amp;servicoIds=1</code></td></tr>
+      <tr><td>GET, POST</td><td><code>/cliente/agendamentos</code></td></tr>
+      <tr><td>DELETE</td><td><code>/cliente/agendamentos/{id}</code></td></tr>
+      <tr><td>GET</td><td><code>/cliente/ordens</code> e <code>/cliente/ordens/{id}</code></td></tr>
+      <tr><td>DELETE</td><td><code>/cliente/ordens/{id}</code></td></tr>
+      <tr><td>GET</td><td><code>/cliente/historico</code></td></tr>
+    </tbody>
+  </table>
+  <p>O corpo de <code>POST /cliente/agendamentos</code> leva <code>veiculoId</code>, a lista <code>servicoIds</code> e <code>dataHora</code>.</p>
+
+  <h3>6.3 Equipe: gerente e atendente</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Caminho</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td>POST, GET</td><td><code>/clientes</code></td><td>Cadastro e lista paginada. Exemplo: <code>?page=0&amp;size=10&amp;sort=nome,asc</code></td></tr>
+      <tr><td>GET</td><td><code>/clientes/{id}</code> e <code>/clientes/buscar</code></td><td>Detalhe e busca</td></tr>
+      <tr><td>DELETE</td><td><code>/clientes/{id}/anonimizacao</code></td><td>Anonimiza o cliente e o desativa</td></tr>
+      <tr><td>GET</td><td><code>/clientes/{id}/lgpd/exportacao</code></td><td>Exporta os dados pessoais em JSON</td></tr>
+      <tr><td>POST</td><td><code>/veiculos</code></td><td>Novo veículo</td></tr>
+      <tr><td>GET</td><td><code>/veiculos/placa/{placa}</code></td><td>Busca por placa</td></tr>
+      <tr><td>GET</td><td><code>/veiculos/cliente/{clienteId}</code></td><td>Veículos do cliente</td></tr>
+      <tr><td>POST</td><td><code>/ordens-servico</code></td><td>Abre uma ordem</td></tr>
+      <tr><td>GET</td><td><code>/ordens-servico/{id}</code></td><td>Detalhe</td></tr>
+      <tr><td>GET</td><td><code>/ordens-servico/status/{status}</code></td><td>Fila por status</td></tr>
+      <tr><td>GET</td><td><code>/ordens-servico/placa</code> e <code>/cpf</code></td><td>Busca operacional</td></tr>
+      <tr><td>PATCH</td><td><code>/ordens-servico/{id}/status</code></td><td>Transição; pode enviar o id do lavador</td></tr>
+      <tr><td>DELETE</td><td><code>/ordens-servico/{id}</code></td><td>Cancelamento, se a regra permitir</td></tr>
+      <tr><td>GET, POST</td><td><code>/agendamentos</code></td><td>Lista e criação pela equipe</td></tr>
+      <tr><td>PATCH</td><td><code>/agendamentos/{id}/confirmar</code></td><td>Confirma e cria a ordem</td></tr>
+      <tr><td>DELETE</td><td><code>/agendamentos/{id}</code></td><td>Cancela o pedido</td></tr>
+      <tr><td>POST</td><td><code>/pagamentos/ordens/{ordemServicoId}</code></td><td>Processa o pagamento</td></tr>
+      <tr><td>GET</td><td><code>/pagamentos/{id}</code></td><td>Consulta</td></tr>
+      <tr><td>GET</td><td><code>/pagamentos/{id}/comprovante.pdf</code></td><td>PDF do pagamento aprovado</td></tr>
+      <tr><td>GET</td><td><code>/historico/clientes/{clienteId}</code></td><td>Histórico do cliente</td></tr>
+      <tr><td>GET</td><td><code>/historico/veiculos/{veiculoId}</code></td><td>Histórico do veículo</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.4 Somente gerente</h3>
+  <table>
+    <thead><tr><th>Método</th><th>Caminho</th></tr></thead>
+    <tbody>
+      <tr><td>GET, POST</td><td><code>/funcionarios</code> e <code>/funcionarios/{id}</code></td></tr>
+      <tr><td>PUT, DELETE</td><td><code>/funcionarios/{id}</code></td></tr>
+      <tr><td>POST, PUT</td><td><code>/tipos-servico</code> e <code>/tipos-servico/{id}</code></td></tr>
+      <tr><td>PATCH</td><td><code>/tipos-servico/{id}/ativo</code></td></tr>
+      <tr><td>GET, PUT</td><td><code>/gerente/agenda/horarios-funcionamento</code></td></tr>
+      <tr><td>GET, POST</td><td><code>/gerente/agenda/excecoes</code></td></tr>
+      <tr><td>DELETE</td><td><code>/gerente/agenda/excecoes/{id}</code></td></tr>
+      <tr><td>GET</td><td><code>/relatorios/faturamento</code></td></tr>
+      <tr><td>GET</td><td><code>/relatorios/servicos-realizados</code></td></tr>
+      <tr><td>GET</td><td><code>/relatorios/desempenho-lavadores</code></td></tr>
+    </tbody>
+  </table>
+  <p>A leitura de tipos de serviço (<code>GET /tipos-servico</code> e <code>GET /tipos-servico/{id}</code>) exige apenas usuário autenticado. Criar, alterar e ativar continua restrito ao gerente.</p>
+</section>
+
+<section class="chapter" id="seguranca">
+  <h2>7. Segurança e privacidade</h2>
+  <p>A API é stateless. O filtro JWT roda antes do filtro padrão do Spring Security. CSRF fica desligado porque não há cookie de sessão. CORS aceita apenas <code>http://localhost:5173</code>, os métodos usuais da API e os cabeçalhos <code>Authorization</code> e <code>Content-Type</code>.</p>
+
+  <h3>7.1 Papéis</h3>
+  <p>A autorização está em dois lugares, de propósito. <code>SecurityConfig</code> fecha grupos de URL: tudo em <code>/gerente/**</code>, <code>/funcionarios/**</code> e <code>/relatorios/**</code> é gerente; <code>/cliente/**</code> é cliente; clientes, veículos, ordens, agendamentos, histórico e pagamentos aceitam gerente ou atendente. <code>@PreAuthorize</code> repete a regra no método, inclusive quando o mesmo controlador mistura leituras abertas a qualquer autenticado e escritas de gerente, como em tipos de serviço.</p>
+  <p><code>PerfilUsuarioResolver</code> deriva o papel a partir do tipo concreto da pessoa (cliente, gerente ou lavador), para o token e o <code>UserDetails</code> não divergirem da herança.</p>
+
+  <h3>7.2 Segredos de ambiente</h3>
+  <table>
+    <thead><tr><th>Variável</th><th>Uso</th><th>Padrão local</th></tr></thead>
+    <tbody>
+      <tr><td><code>APP_JWT_SECRET</code></td><td>Assinatura do token</td><td>Chave de desenvolvimento, a trocar fora da máquina local</td></tr>
+      <tr><td><code>APP_JWT_EXPIRATION_SECONDS</code></td><td>Validade</td><td>28800 (8 horas)</td></tr>
+      <tr><td><code>APP_AES_SECRET</code></td><td>Chave AES-256 dos metadados de pagamento</td><td>Segredo local de 32 bytes</td></tr>
+      <tr><td><code>APP_GERENTE_EMAIL</code></td><td>E-mail do gerente criado na primeira subida</td><td>gerente@a1acarwash.com.br</td></tr>
+      <tr><td><code>APP_GERENTE_SENHA</code></td><td>Senha inicial desse gerente</td><td>admin123</td></tr>
+    </tbody>
+  </table>
+  <div class="card">
+    Os padrões existem para a disciplina subir com <code>docker compose up</code>. Em qualquer ambiente compartilhado, defina JWT, AES e a senha do gerente antes do primeiro start. O banco local usa usuário e senha <code>a1a</code>, também apenas para desenvolvimento.
+  </div>
+
+  <h3>7.3 LGPD no código</h3>
+  <p>O autorregistro exige consentimento. A listagem da equipe devolve o CPF mascarado. <code>LgpdService.anonimizar</code> substitui nome, CPF, telefone e e-mail por valores neutros (<code>ANONIMIZADO</code>, identificador <code>ANON-{id}</code>), desativa a conta e retira o consentimento. A exportação devolve id, dados cadastrais e a lista de veículos em JSON. Ordens antigas permanecem para não quebrar o histórico financeiro; o dado pessoal identificável é o que a anonimização apaga.</p>
+</section>
+
+<section class="chapter" id="operacao">
+  <h2>8. Persistência, execução e testes</h2>
+
+  <h3>8.1 Migrations</h3>
+  <p>O Flyway aplica os scripts em ordem. O Hibernate não cria tabela: se a entidade divergir do banco, a aplicação não sobe.</p>
+  <table>
+    <thead><tr><th>Script</th><th>Conteúdo</th></tr></thead>
+    <tbody>
+      <tr><td>V1</td><td>Esquema inicial: pessoas, veículos, serviços, agenda, pagamento, operadora, ordem e itens.</td></tr>
+      <tr><td>V2</td><td>Perfil e flag ativo em pessoa.</td></tr>
+      <tr><td>V3</td><td>Coluna cifrada do pagamento.</td></tr>
+      <tr><td>V4</td><td>Categoria do serviço e carga de domínio.</td></tr>
+      <tr><td>V5</td><td>Massa acadêmica de pessoas, veículos e serviços.</td></tr>
+      <tr><td>V6</td><td>Ajuste de CPF de um registro da massa.</td></tr>
+      <tr><td>V7</td><td>Sincronização das sequences de identidade.</td></tr>
+      <tr><td>V8</td><td>Cliente e veículo no agendamento, itens do pedido e flag ativo do serviço.</td></tr>
+      <tr><td>V9</td><td>Desativa serviços malformados que não devem aparecer no catálogo.</td></tr>
+      <tr><td>V10</td><td>Marca como confirmados os agendamentos que já tinham ordem.</td></tr>
+      <tr><td>V11</td><td>Horário semanal e exceções de data.</td></tr>
+    </tbody>
+  </table>
+  <p>Índices cobrem CPF, e-mail, placa, status da ordem, cliente e veículo da ordem, e a busca de agendamento por cliente e data.</p>
+
+  <h3>8.2 Subir o ambiente</h3>
+  <p>É preciso Java 21, Maven e Docker Desktop. Na raiz do projeto:</p>
+  <p><code>docker compose up --build</code></p>
+  <p>O Compose sobe três serviços. O PostgreSQL 16 só libera o backend depois do healthcheck. O backend publica a porta 8080. O frontend é construído com Node 20 e servido pelo Nginx na porta 80 do container, mapeada para 5173 na máquina.</p>
+  <table>
+    <thead><tr><th>Serviço</th><th>Endereço local</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td>http://localhost:5173</td></tr>
+      <tr><td>Backend</td><td>http://localhost:8080</td></tr>
+      <tr><td>Swagger</td><td>http://localhost:8080/swagger-ui.html</td></tr>
+      <tr><td>PostgreSQL</td><td>localhost:5432, banco <code>a1a_car_wash</code>, usuário e senha <code>a1a</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.3 Contas de demonstração</h3>
+  <table>
+    <thead><tr><th>Perfil</th><th>E-mail</th><th>Senha</th></tr></thead>
+    <tbody>
+      <tr><td>Gerente</td><td>gerente@a1acarwash.com.br</td><td>admin123</td></tr>
+      <tr><td>Cliente Marcos</td><td>marcos@a1acarwash.com.br</td><td>senha123</td></tr>
+      <tr><td>Lavador João</td><td>joao@a1acarwash.com.br</td><td>senha123</td></tr>
+      <tr><td>Lavador Carlos</td><td>carlos@a1acarwash.com.br</td><td>senha123</td></tr>
+      <tr><td>Atendimento Mariana</td><td>mariana@a1acarwash.com.br</td><td>senha123</td></tr>
+    </tbody>
+  </table>
+  <p>As demais pessoas inseridas pela massa usam <code>senha123</code>. Um cliente novo pode ser criado em <code>http://localhost:5173/registrar</code>.</p>
+
+  <h3>8.4 Testes automatizados</h3>
+  <p>Na pasta <code>backend</code>, o comando é <code>mvn test</code>. A suíte cobre cálculo e cancelamento de ordem, pagamento, lavador, gerente, cadastro e registro de cliente, agendamento, gateway mock, JWT, AES-256, resolução de perfil, usuário do Spring Security e validação de documento.</p>
+  <p>Arquivos de teste: <code>OrdemServicoTest</code>, <code>PagamentoTest</code>, <code>LavadorAtendenteTest</code>, <code>GerenteTest</code>, <code>ClienteServiceTest</code>, <code>AuthServiceRegistrationTest</code>, <code>AgendamentoServiceTest</code>, <code>MockOperadoraCartaoGatewayTest</code>, <code>JwtServiceTest</code>, <code>Aes256ServiceTest</code>, <code>PerfilUsuarioResolverTest</code>, <code>PessoaUserDetailsServiceTest</code> e <code>DocumentoValidatorTest</code>.</p>
+  <p>Testcontainers e H2 estão no <code>pom.xml</code> para testes de integração. A imagem Docker do backend empacota o jar com os testes desligados (<code>-DskipTests</code>), para o build do Compose não depender da suíte.</p>
+</section>
+
+<section class="chapter" id="rastreio">
+  <h2>9. Rastreabilidade e evolução da modelagem</h2>
+  <p>A tabela liga o requisito funcional ao caso de uso, às classes que o implementam e ao endpoint principal. O detalhe das diferenças entre diagrama e código está também em <code>docs/rastreabilidade.md</code>.</p>
+  <table>
+    <thead><tr><th>Requisito</th><th>Caso de uso</th><th>Onde vive</th><th>Endpoint principal</th></tr></thead>
+    <tbody>
+      <tr><td>RF01</td><td>UC02</td><td>Cliente, Veiculo e seus serviços</td><td>POST /clientes e POST /veiculos</td></tr>
+      <tr><td>RF02</td><td>UC03</td><td>OrdemServico, ItemServico</td><td>POST /ordens-servico</td></tr>
+      <tr><td>RF03</td><td>UC04, UC05</td><td>OrdemServico.atualizarStatus</td><td>GET e PATCH /ordens-servico/{id}</td></tr>
+      <tr><td>RF04</td><td>UC06</td><td>Pagamento e gateway</td><td>POST /pagamentos/ordens/{id}</td></tr>
+      <tr><td>RF05</td><td>UC08</td><td>Funcionario, Gerente, LavadorAtendente</td><td>/funcionarios</td></tr>
+      <tr><td>RF06</td><td>UC01</td><td>AuthService e JwtService</td><td>POST /auth/login e /auth/registro-cliente</td></tr>
+      <tr><td>RF07</td><td>UC09</td><td>TipoServico</td><td>/tipos-servico</td></tr>
+      <tr><td>RF08</td><td>UC12</td><td>Agendamento e agenda do gerente</td><td>/cliente/agendamentos e /agendamentos</td></tr>
+      <tr><td>RF09</td><td>UC07</td><td>OrdemServico.cancelar</td><td>DELETE /ordens-servico/{id}</td></tr>
+      <tr><td>RF10</td><td>UC06</td><td>Pagamento.gerarRecibo</td><td>GET /pagamentos/{id}/comprovante.pdf</td></tr>
+      <tr><td>RF11</td><td>UC10</td><td>RelatorioHistoricoService</td><td>GET /relatorios/…</td></tr>
+      <tr><td>RF12</td><td>UC11</td><td>Cliente.consultarHistorico</td><td>GET /historico/clientes/{id}</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.1 O que a implementação ajustou</h3>
+  <ul>
+    <li><strong>Orquestração.</strong> Métodos como cadastrar funcionário e registrar pagamento existem no domínio, mas quem persiste e atravessa objetos é o serviço. O domínio não depende do Spring.</li>
+    <li><strong>Cartão.</strong> <code>OperadoraCartao</code> continua no modelo. A chamada externa foi para a interface de gateway, com mock no lugar de uma adquirente.</li>
+    <li><strong>processar().</strong> Passou a devolver boolean: verdadeiro para dinheiro e Pix, falso quando o cartão ainda depende da operadora.</li>
+    <li><strong>Lavador na troca de status.</strong> <code>AtualizarStatusRequest</code> aceita o id do lavador porque uma ordem nascida de agendamento pode chegar sem responsável.</li>
+    <li><strong>Agenda configurável.</strong> Horário semanal e exceção de data não estavam no diagrama. Sem eles o calendário do cliente não teria critério de dia aberto.</li>
+    <li><strong>Fachada do cliente.</strong> <code>ClienteAreaController</code> reúne <code>/cliente/**</code> para o perfil não reutilizar endpoints da equipe com o id de outra pessoa.</li>
+    <li><strong>LGPD e limite de registro.</strong> Anonimização, exportação e o teto de 5 registros por minuto e por IP entraram como extensão de privacidade e de abuso do endpoint público.</li>
+    <li><strong>Catálogo.</strong> Edição e ativação de tipo de serviço sustentam a regra de que só o gerente mexe em preço.</li>
+  </ul>
+
+  <h3>9.2 Decisões de modelagem que permaneceram</h3>
+  <ul>
+    <li>Herança JOINED entre Pessoa, Funcionário e as especializações.</li>
+    <li>Agendamento opcional em relação à ordem: o pedido existe antes, e a ordem aponta para ele depois da confirmação.</li>
+    <li>Gerente opcional no lavador. Um lavador pode existir sem gerente registrado.</li>
+    <li>Preço do item copiado no pedido, para o histórico não mudar quando o catálogo muda.</li>
+  </ul>
+
+  <div class="card">
+    <strong>Fonte deste documento.</strong> Texto alinhado ao código do repositório na versão 0.1.0: controladores, entidades, serviços, migrations V1–V11, rotas do frontend e <code>docs/rastreabilidade.md</code>. O README da raiz ainda descreve a fase inicial de arquitetura; onde os dois divergem, vale o comportamento implementado e descrito aqui.
+  </div>
+</section>
+
+</body>
+</html>
