@@ -192,6 +192,34 @@
     line-height: 1.4;
     margin: 8px 0 12px;
   }
+
+  @page diagram {
+    size: A4 landscape;
+    margin: 10mm 12mm 14mm 12mm;
+    @bottom-left {
+      content: "A1A Car Wash  ·  Documentação do sistema";
+      font-family: "Segoe UI", Calibri, sans-serif;
+      font-size: 8.5pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: counter(page);
+      font-family: "Segoe UI", Calibri, sans-serif;
+      font-size: 8.5pt;
+      color: #6b7280;
+    }
+  }
+
+  .diagram-page { page: diagram; }
+  .diagram-page h2 { font-size: 14pt; margin-bottom: 2px; }
+  .diagram-page .lead { font-size: 10pt; margin-bottom: 6px; }
+  .diagram-page img {
+    display: block;
+    width: 100%;
+    max-height: 158mm;
+    object-fit: contain;
+    object-position: center top;
+  }
 </style>
 </head>
 <body>
@@ -224,6 +252,7 @@
     <li><a href="#sistema">O sistema</a></li>
     <li><a href="#arquitetura">Arquitetura</a></li>
     <li><a href="#dominio">Modelo de domínio</a></li>
+    <li><a href="#diagrama-classes">Diagrama de classes da Entrega 2</a></li>
     <li><a href="#regras">Regras de negócio e fluxos</a></li>
     <li><a href="#interface">Interface por perfil</a></li>
     <li><a href="#api">Contrato da API</a></li>
@@ -374,6 +403,12 @@
     </tbody>
   </table>
   <p>Pagamento confirmado, para efeito de negócio, é o status <code>APROVADO</code>. <code>AUTORIZADO</code> é o estado intermediário do cartão, enquanto a operadora ainda não respondeu de forma definitiva. Na implementação atual essa passagem acontece na mesma transação do mock.</p>
+</section>
+
+<section class="chapter diagram-page" id="diagrama-classes">
+  <h2>Diagrama de classes de domínio</h2>
+  <p class="lead">Figura 1 da Entrega 2 (elaborada pelos autores, 2026), já com as correções da modelagem: classes abstratas, métodos de consulta, categorias de serviço e multiplicidade de cliente para veículo.</p>
+  <img src="diagramas/diagrama-classes.png" alt="Diagrama de classes de domínio do A1A Car Wash, com Pessoa, Cliente, Funcionario, Gerente, LavadorAtendente, Veiculo, OrdemServico, ItemServico, TipoServico, Agendamento, Pagamento, OperadoraCartao e as enumerações de status." />
 </section>
 
 <section class="chapter" id="regras">
